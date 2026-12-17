@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff8f4">
+<title>养猫人测试：你家猫把你当什么？</title>
+<style>
+:root{
+  --bg: #fff8f4;
+  --bg2: #ffe4ee;
+  --card: #ffffff;
+  --ink: #2a2026;
+  --muted: #8a7580;
+  --accent: #d65a8e;
+  --accent2: #f09ab8;
+  --soft: #ffdbe7;
+  --line: #f3d9e2;
+  --shadow: 0 10px 30px rgba(60,40,20,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  color:var(--ink);
+  background:radial-gradient(1200px 800px at 50% -10%, #ffffff 0%, #ede1cf 85%);
+  min-height:100vh; display:flex; justify-content:center;
+}
+.app{
+  width:100%; max-width:430px; min-height:100vh;
+  background:linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  padding:22px 20px 24px; display:flex; flex-direction:column; position:relative; overflow:hidden;
+}
+@media (min-width:520px){
+  .app{margin:24px 0; min-height:calc(100vh - 48px); border-radius:34px; box-shadow:0 24px 70px rgba(60,30,10,.16);}
+}
+@media (max-width:519px){ body{background:var(--bg);} .app{min-height:100vh;} }
+.blob{position:absolute; border-radius:50%; pointer-events:none; filter:blur(2px);}
+.blob.b1{width:260px;height:260px;right:-90px;top:20px;background:radial-gradient(circle at 35% 35%, var(--soft), transparent 70%);opacity:.9;}
+.blob.b2{width:220px;height:220px;left:-90px;bottom:40px;background:radial-gradient(circle at 50% 50%, var(--soft), transparent 70%);opacity:.7;}
+.screen{display:none; flex-direction:column; flex:1; position:relative; z-index:1;}
+.screen.active{display:flex; animation:fadeUp .28s ease both;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+.cover-top{display:flex; align-items:center; gap:8px; margin-bottom:26px; flex-wrap:wrap;}
+.kicker{font-size:12px; letter-spacing:.04em; color:var(--accent); font-weight:800; background:var(--soft); padding:6px 12px; border-radius:999px;}
+.small-note{font-size:11px; color:var(--muted);}
+.cover-emoji{font-size:64px; line-height:1; margin:6px 0 14px;}
+h1.title{font-size:clamp(30px,8.4vw,38px); line-height:1.18; letter-spacing:-.02em; margin:0 0 14px; font-weight:900;}
+.hook{font-size:16px; line-height:1.78; color:var(--muted); margin:0 0 20px; font-weight:500;}
+.meta{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px;}
+.meta span{font-size:12px; color:var(--muted); background:#fff; border:1px solid var(--line); padding:6px 11px; border-radius:999px;}
+.spacer{flex:1; min-height:18px;}
+.btn{appearance:none; border:0; cursor:pointer; font-family:inherit;}
+.btn-primary{display:block; width:100%; padding:17px 20px; border-radius:999px; background:var(--accent); color:#fff; font-size:17px; font-weight:800; box-shadow:0 12px 26px rgba(0,0,0,.14); transition:transform .12s ease; letter-spacing:.02em;}
+.btn-primary:active{transform:scale(.985);}
+.btn-secondary{display:block; width:100%; padding:15px 20px; border-radius:999px; background:#fff; color:var(--ink); border:1.5px solid var(--line); font-size:16px; font-weight:700;}
+.btn-back{border:1.5px solid var(--line); background:#fff; color:var(--muted); padding:11px 18px; border-radius:999px; font-size:14px; font-weight:700;}
+.btn-back:disabled{opacity:.35;}
+.foot-note{font-size:11px; color:var(--muted); text-align:center; margin-top:16px; line-height:1.6;}
+.quiz-head{display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--muted); font-weight:700; margin-top:6px;}
+.progress{height:7px; border-radius:999px; background:#fff; border:1px solid var(--line); overflow:hidden; margin:10px 0 26px;}
+.progress i{display:block; height:100%; width:0; background:linear-gradient(90deg, var(--accent), var(--accent2)); transition:width .28s ease; border-radius:999px;}
+.q-text{font-size:22px; line-height:1.42; font-weight:800; letter-spacing:-.01em; margin:0 0 20px; min-height:64px;}
+.options{display:flex; flex-direction:column; gap:12px;}
+.option{display:flex; gap:12px; align-items:flex-start; text-align:left; padding:15px 16px; border-radius:18px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-size:15px; line-height:1.55; font-weight:500; transition:all .15s ease; font-family:inherit; cursor:pointer;}
+.opt-idx{flex:none; width:26px; height:26px; border-radius:50%; background:var(--soft); color:var(--accent); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+.option:active{transform:scale(.992);}
+.option.sel{border-color:var(--accent); background:var(--soft); box-shadow:0 0 0 3px rgba(0,0,0,.05);}
+.option.sel .opt-idx{background:var(--accent); color:#fff;}
+.quiz-foot{display:flex; align-items:center; justify-content:space-between; margin-top:22px;}
+.quiz-tip{font-size:12px; color:var(--muted);}
+.res-kicker{font-size:12px; font-weight:800; letter-spacing:.1em; color:var(--accent); margin:6px 0 8px;}
+.res-name{font-size:40px; line-height:1.16; font-weight:900; letter-spacing:-.02em; margin:0 0 10px; word-break:break-word;}
+.res-tagline{font-size:17px; line-height:1.68; font-weight:700; margin:0 0 18px;}
+.card{background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px 16px 14px; box-shadow:var(--shadow); margin-bottom:14px;}
+.card h3{margin:0 0 10px; font-size:12px; letter-spacing:.08em; color:var(--muted); font-weight:800;}
+.card ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;}
+.card li{display:flex; gap:9px; font-size:14.5px; line-height:1.62;}
+.card li:before{content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-top:8px;}
+.pair-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+.pair{background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px 13px;}
+.pair .lab{font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--muted); margin-bottom:4px;}
+.pair .val{font-size:15px; font-weight:800; line-height:1.45;}
+.pair.full{grid-column:1/-1;}
+.pair.tip{background:var(--soft); border-color:transparent;}
+.pair.tip .lab{color:var(--accent);}
+.pair.tip .val{font-weight:600; font-size:14px; line-height:1.6;}
+.share-wrap{margin:2px 0 12px; display:flex; flex-direction:column; align-items:center; gap:8px;}
+.share-wrap img{width:100%; max-width:340px; border-radius:18px; box-shadow:0 12px 30px rgba(60,30,10,.16); display:block;}
+.share-hint{font-size:12px; color:var(--muted); text-align:center; line-height:1.6;}
+.actions{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+
+  <!-- 封面 -->
+  <section class="screen active" id="screen-cover">
+    <div class="cover-top">
+      <span class="kicker">🐾 猫の观察员 · 铲屎官小测</span>
+      <span class="small-note">娱乐测试 · 非心理诊断</span>
+    </div>
+    <div class="cover-emoji">🐱</div>
+    <h1 class="title">养猫人测试：你家猫把你当什么？</h1>
+    <p class="hook">你以为你是主人，其实在猫眼里，你可能是自动贩卖机，也可能是个暖炉。6 道题，从猫的眼睛里看你。</p>
+    <div class="meta">
+      <span>6 道题</span><span>约 1 分钟</span><span>不收集数据</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" id="btn-start" type="button">开始测试 →</button>
+    <div class="foot-note">娱乐测试 · 非心理诊断 · 结果仅供娱乐</div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-head">
+      <span id="q-index">第 1 / 6 题</span>
+      <span class="small-note">娱乐测试 · 非心理诊断</span>
+    </div>
+    <div class="progress"><i id="progress-fill"></i></div>
+    <h2 class="q-text" id="q-text"></h2>
+    <div class="options" id="options"></div>
+    <div class="quiz-foot">
+      <button class="btn btn-back" id="btn-back" type="button">← 上一题</button>
+      <span class="quiz-tip">选完自动下一题</span>
+    </div>
+    <div class="foot-note">娱乐测试 · 非心理诊断</div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="screen" id="screen-result">
+    <div class="res-kicker">你的测试结果</div>
+    <h2 class="res-name" id="res-name"></h2>
+    <p class="res-tagline" id="res-tagline"></p>
+
+    <div class="card">
+      <h3>这说的是你吗</h3>
+      <ul id="res-desc"></ul>
+    </div>
+
+    <div class="pair-grid">
+      <div class="pair"><div class="lab">最配</div><div class="val" id="res-match"></div></div>
+      <div class="pair"><div class="lab">最不合</div><div class="val" id="res-mismatch"></div></div>
+      <div class="pair full tip"><div class="lab">今日建议</div><div class="val" id="res-tip"></div></div>
+    </div>
+
+    <div class="share-wrap">
+      <img id="shareImg" alt="结果分享卡">
+      <div class="share-hint" id="saveHint">手机可长按图片保存 · 或点下方按钮下载 1080×1440 结果卡</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-save" type="button">保存 / 下载结果卡</button>
+      <button class="btn btn-secondary" id="btn-retry" type="button">重新测试</button>
+    </div>
+
+    <div class="foot-note">娱乐测试 · 非心理诊断 · 不收集、不上传任何数据</div>
+    <canvas id="shareCanvas" width="1080" height="1440" style="display:none"></canvas>
+  </section>
+</div>
+
+<script>
+var QUIZ = {"slug": "maomi", "brand": "猫の观察员", "title": "养猫人测试：你家猫把你当什么？", "resultLabel": "猫眼里，你是 ——", "questions": [{"q": "猫饿了，它抬头看你的时候，你在干嘛？", "options": [{"type": 0, "text": "马上加餐，还专挑贵的开"}, {"type": 1, "text": "把它抱过来贴贴，顺手摸两把"}, {"type": 2, "text": "它往你身上一趴，你人就是它的沙发"}, {"type": 3, "text": "看一眼它的碗，确定它只是来看看你"}]}, {"q": "半夜三点猫开始跑酷，你的反应？", "options": [{"type": 1, "text": "把被子掀开一个角，让它钻进来睡"}, {"type": 2, "text": "它从你身上跑过去，你当它的跑道"}, {"type": 3, "text": "翻个身继续睡，反正也赶不走它"}, {"type": 4, "text": "起来把门开条缝，看它到底想干嘛"}]}, {"q": "猫想跟你玩时，它怎么找你？", "options": [{"type": 2, "text": "直接踩上你的书 / 键盘，占住你"}, {"type": 3, "text": "在远处盯着你，等你自己看懂"}, {"type": 4, "text": "端坐在你面前，等你安排"}, {"type": 5, "text": "冲你喵一声，你就知道该干嘛了"}]}, {"q": "猫蹭你的时候，它心里在算什么？", "options": [{"type": 0, "text": "提醒你：今天的小鱼干还没到位"}, {"type": 3, "text": "按它的时刻表，跟你打个照面"}, {"type": 4, "text": "它在巡视自己的领地，你只是其中一站"}, {"type": 5, "text": "撒娇要抱，要你摸摸头"}]}, {"q": "你出门回来，猫会？", "options": [{"type": 0, "text": "先看你手里的袋子，是不是有罐头"}, {"type": 1, "text": "跑到门口迎你，尾巴竖得高高的"}, {"type": 4, "text": "端坐在门口等你开门，像个小管家"}, {"type": 5, "text": "围着你转三圈，喵喵喵说一大堆"}]}, {"q": "猫看你的眼神，最像哪句潜台词？", "options": [{"type": 0, "text": "「这个月的罐头是不是该补了」"}, {"type": 1, "text": "「你回来了，正好给我暖手」"}, {"type": 2, "text": "「这棵树不错，爬着舒服」"}, {"type": 5, "text": "「我的孩子，怎么还没吃早饭」"}]}], "results": [{"name": "提款机", "tagline": "在它眼里，你大概就是会自动掉钱和掉罐头的那个机器。", "desc": ["它一叫，你就自动知道该开罐头，比 ATM 还准。", "零食、玩具、小窝，你总忍不住给它安排上。", "你甘之如饴：因为爱，所以刷卡。"], "match": "猫妈", "mismatch": "室友", "tip": "今天别急着加餐，先问问它是不是只是想抱。", "keywords": ["猫奴钱包", "自动罐头", "忍不住买"]}, {"name": "恒温暖炉", "tagline": "冬天它第一个想到你，因为你身上永远有光有热。", "desc": ["它喜欢贴着你睡，你的体温和呼吸就是它的安眠曲。", "你在哪儿，哪儿就是它愿意待的地方。", "你也享受这种被需要的感觉，心里软成一团。"], "match": "猫妈", "mismatch": "室友", "tip": "今天把一件外套放在它爱躺的角落，让它自己选。", "keywords": ["移动暖炉", "贴贴", "被需要"]}, {"name": "大号猫爬架", "tagline": "你身上每一寸高度，都是它的游乐设施。", "desc": ["它从你腿上跳到肩上，再跳到桌上，像逛自家山头。", "键盘、书桌、晾好的衣服，都是它的地盘。", "你嘴上喊别踩别踩，身体却没挪过。"], "match": "侍从官", "mismatch": "恒温暖炉", "tip": "今天给它买个小爬架，把你的腿还给自己。", "keywords": ["人形爬架", "占领", "猫的游乐场"]}, {"name": "室友", "tagline": "不粘人、不打扰，彼此留点空间，刚好合拍。", "desc": ["它有自己的节奏，你有你的生活，互不打扰又互相陪伴。", "它会在你需要的时候出现，但大多数时候各过各的。", "这种恰到好处的距离，让你俩都很自在。"], "match": "提款机", "mismatch": "猫妈", "tip": "今天试着蹲下来跟它对望三秒，说不定它先眨眼。", "keywords": ["互不打扰", "刚刚好", "各自安好"]}, {"name": "侍从官", "tagline": "它一抬下巴，你就知道下一步该干嘛了。", "desc": ["它的时间表你倒背如流：几点吃饭、几点出门、几点开窗。", "铲屎、添水、开门、哄睡，你把流程安排得明明白白。", "它不是高冷，它只是知道你会准时到位。"], "match": "猫妈", "mismatch": "室友", "tip": "今天给自己也定一个「被伺候」的时间，泡个脚、睡个午觉。", "keywords": ["铲屎官", "随叫随到", "服务满分"]}, {"name": "猫妈", "tagline": "它是你的孩子，你是它这辈子的家。", "desc": ["它一哼唧你就知道是想吃还是想玩。", "出门会惦记它，回家第一句总是喊它的名字。", "你把它养得胖胖的、毛亮亮的，也把心操得碎碎的。"], "match": "恒温暖炉", "mismatch": "室友", "tip": "今天拍一张它睡着的照片留起来，跟它说一句：妈妈在呢。", "keywords": ["猫妈", "操心命", "它的家"]}], "chart": {"bgTop": "#fff8f4", "bgBottom": "#ffe4ee", "ink": "#2a2026", "muted": "#8a7580", "accent": "#d65a8e", "accent2": "#f09ab8", "soft": "#ffdbe7", "line": "#f3d9e2"}};
+var answers = new Array(QUIZ.questions.length).fill(null);
+var idx = 0;
+var busy = false;
+
+function el(id){ return document.getElementById(id); }
+function showScreen(id){
+  var ss = document.querySelectorAll('.screen');
+  for (var i=0;i<ss.length;i++) ss[i].classList.remove('active');
+  el(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderQuestion(){
+  var q = QUIZ.questions[idx];
+  el('q-index').textContent = '第 ' + (idx+1) + ' / ' + QUIZ.questions.length + ' 题';
+  el('progress-fill').style.width = Math.round((idx+1)/QUIZ.questions.length*100) + '%';
+  el('q-text').textContent = q.q;
+  var box = el('options');
+  box.innerHTML = '';
+  for (var i=0;i<q.options.length;i++){
+    (function(oi){
+      var o = q.options[oi];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option' + (answers[idx] && answers[idx].opt === oi ? ' sel' : '');
+      var sp1 = document.createElement('span'); sp1.className='opt-idx'; sp1.textContent = 'ABCD'[oi];
+      var sp2 = document.createElement('span'); sp2.textContent = o.text;
+      b.appendChild(sp1); b.appendChild(sp2);
+      b.addEventListener('click', function(){ pick(oi); });
+      box.appendChild(b);
+    })(i);
+  }
+  el('btn-back').disabled = (idx === 0);
+}
+
+function pick(optIndex){
+  if (busy) return;
+  busy = true;
+  var q = QUIZ.questions[idx];
+  answers[idx] = { opt: optIndex, type: q.options[optIndex].type };
+  renderQuestion();
+  setTimeout(function(){
+    busy = false;
+    if (idx < QUIZ.questions.length - 1){ idx++; renderQuestion(); }
+    else { showResult(); }
+  }, 180);
+}
+
+function goBack(){
+  if (busy) return;
+  if (idx > 0){ idx--; renderQuestion(); }
+}
+
+function computeWinner(){
+  var n = QUIZ.results.length;
+  var counts = new Array(n).fill(0);
+  for (var i=0;i<answers.length;i++){ if (answers[i]) counts[answers[i].type]++; }
+  var max = Math.max.apply(null, counts);
+  var tied = [];
+  for (var t=0;t<n;t++) if (counts[t]===max) tied.push(t);
+  if (tied.length === 1) return tied[0];
+  // 平局时用「选项序号之和」做确定性打散，避免总偏向最后一个答案
+  var sum = 0;
+  for (var s=0;s<answers.length;s++) if (answers[s]) sum += answers[s].opt;
+  return tied[sum % tied.length];
+}
+
+function showResult(){
+  var t = computeWinner();
+  var r = QUIZ.results[t];
+  el('res-name').textContent = r.name;
+  el('res-tagline').textContent = r.tagline;
+  var dl = el('res-desc');
+  dl.innerHTML = '';
+  for (var i=0;i<r.desc.length;i++){
+    var li = document.createElement('li');
+    li.textContent = r.desc[i];
+    dl.appendChild(li);
+  }
+  el('res-match').textContent = r.match;
+  el('res-mismatch').textContent = r.mismatch;
+  el('res-tip').textContent = r.tip;
+  showScreen('screen-result');
+  drawShareCard(r);
+  el('shareImg').src = el('shareCanvas').toDataURL('image/png');
+  el('saveHint').textContent = '手机可长按图片保存 · 或点下方按钮下载 1080×1440 结果卡';
+}
+
+function rr(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function wrapLines(ctx, text, maxW){
+  var lines = [], line = '';
+  for (var i=0;i<text.length;i++){
+    var ch = text[i];
+    var test = line + ch;
+    if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = ch; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawShareCard(r){
+  var cv = el('shareCanvas');
+  var ctx = cv.getContext('2d');
+  var C = QUIZ.chart;
+  var FONT = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  var W = 1080, H = 1440, PAD = 72, MAXW = W - PAD*2;
+  ctx.clearRect(0, 0, W, H);
+
+  var g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, C.bgTop); g.addColorStop(1, C.bgBottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.globalAlpha = 0.20; ctx.fillStyle = C.accent;
+  ctx.beginPath(); ctx.arc(W - 40, 150, 320, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(30, H - 20, 300, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  ctx.textBaseline = 'top';
+
+  // top pill
+  var pill = '娱乐测试 · 非心理诊断';
+  ctx.font = '600 30px ' + FONT;
+  var pw = ctx.measureText(pill).width + 64;
+  rr(ctx, PAD, PAD, pw, 62, 31);
+  ctx.fillStyle = C.soft; ctx.fill();
+  ctx.fillStyle = C.accent; ctx.fillText(pill, PAD + 32, PAD + 16);
+
+  // title
+  var y = 184;
+  ctx.fillStyle = C.ink;
+  ctx.font = '700 44px ' + FONT;
+  var tl = wrapLines(ctx, QUIZ.title, MAXW);
+  for (var i=0;i<tl.length;i++){ ctx.fillText(tl[i], PAD, y); y += 58; }
+
+  // label
+  y += 18;
+  ctx.font = '600 30px ' + FONT;
+  ctx.fillStyle = C.muted;
+  ctx.fillText(QUIZ.resultLabel || '你测出来是 ——', PAD, y);
+  y += 54;
+
+  // result name (fit)
+  var size = 132;
+  while (size > 48){
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    if (ctx.measureText(r.name).width <= MAXW) break;
+    size -= 6;
+  }
+  ctx.fillStyle = C.ink;
+  ctx.fillText(r.name, PAD, y);
+  y += size + 24;
+
+  // tagline
+  ctx.font = '500 40px ' + FONT;
+  ctx.fillStyle = C.ink;
+  var gl = wrapLines(ctx, r.tagline, MAXW);
+  for (var j=0;j<gl.length && j<3;j++){ ctx.fillText(gl[j], PAD, y); y += 56; }
+
+  // keywords chips
+  y += 26;
+  var x = PAD;
+  ctx.font = '700 33px ' + FONT;
+  for (var k=0;k<r.keywords.length;k++){
+    var kw = r.keywords[k];
+    var kw_w = ctx.measureText(kw).width + 56;
+    if (x + kw_w > W - PAD){ x = PAD; y += 66 + 16; }
+    rr(ctx, x, y, kw_w, 66, 33);
+    ctx.fillStyle = C.soft; ctx.fill();
+    ctx.fillStyle = C.accent; ctx.fillText(kw, x + 28, y + 16);
+    x += kw_w + 16;
+  }
+  y += 66;
+
+  // 下半区：左边品牌 / 右边二维码留白
+  var qy = 1114, qx = W - PAD - 210, qs = 210;
+  ctx.save();
+  ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = C.muted;
+  rr(ctx, qx, qy, qs, qs, 24); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = C.muted;
+  ctx.font = '500 28px ' + FONT;
+  var q1 = '二维码位', q1w = ctx.measureText(q1).width;
+  ctx.fillText(q1, qx + (qs - q1w)/2, qy + qs/2 - 30);
+  ctx.font = '500 24px ' + FONT;
+  var q2 = '（留白）', q2w = ctx.measureText(q2).width;
+  ctx.fillText(q2, qx + (qs - q2w)/2, qy + qs/2 + 14);
+
+  ctx.fillStyle = C.accent;
+  ctx.font = '800 34px ' + FONT;
+  ctx.fillText(QUIZ.brand, PAD, 1206);
+  ctx.fillStyle = C.muted;
+  ctx.font = '500 28px ' + FONT;
+  ctx.fillText('长按保存 · 发给朋友一起测', PAD, 1262);
+
+  ctx.fillStyle = C.muted;
+  ctx.font = '500 26px ' + FONT;
+  ctx.fillText('娱乐测试 · 非心理诊断', PAD, 1332);
+  ctx.fillText('不收集 · 不上传任何数据', PAD, 1372);
+}
+
+function saveCard(){
+  var cv = el('shareCanvas');
+  if (cv.toBlob){
+    cv.toBlob(function(blob){
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.download = QUIZ.slug + '-结果卡.png';
+      a.href = URL.createObjectURL(blob);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+      el('saveHint').textContent = '已生成图片；若没自动保存，可长按上方卡片存到相册';
+    }, 'image/png');
+  } else {
+    var a2 = document.createElement('a');
+    a2.download = QUIZ.slug + '-结果卡.png';
+    a2.href = cv.toDataURL('image/png');
+    a2.click();
+    el('saveHint').textContent = '已生成图片；若没自动保存，可长按上方卡片存到相册';
+  }
+}
+
+function startQuiz(){
+  answers = new Array(QUIZ.questions.length).fill(null);
+  idx = 0; busy = false;
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+el('btn-start').addEventListener('click', startQuiz);
+el('btn-retry').addEventListener('click', startQuiz);
+el('btn-back').addEventListener('click', goBack);
+el('btn-save').addEventListener('click', saveCard);
+</script>
+</body>
+</html>
